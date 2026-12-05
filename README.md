@@ -96,6 +96,7 @@ data:
 | `url` / `page` | open a whole page instead of a card |
 | `position` | `top-left`, `top-center`, `top-right`, `middle-left`, `center`, `middle-right`, `bottom-left`, `bottom-center`, `bottom-right` |
 | `x`, `y` | exact position in percent; the card is centred on it |
+| `width`, `height` | size of the image/stream in **pixels** (a bare number) or any CSS length (`800px`, `60vw`, `auto`); without them the media is capped at 68% of the screen width |
 | `duration` | auto-close timeout in ms (default `10000`) |
 
 ### Doorbell camera
@@ -245,6 +246,7 @@ data:
 | `url` / `page` | открыть страницу целиком вместо карточки |
 | `position` | `top-left`, `top-center`, `top-right`, `middle-left`, `center`, `middle-right`, `bottom-left`, `bottom-center`, `bottom-right` |
 | `x`, `y` | точные координаты в процентах, карточка центрируется по ним |
+| `width`, `height` | размер картинки/потока в **пикселях** (просто число) или любая CSS-длина (`800px`, `60vw`, `auto`); без них медиа ограничено 68% ширины экрана |
 | `duration` | таймаут автоскрытия, мс (по умолчанию `10000`) |
 
 ### Камера звонка

@@ -109,10 +109,42 @@
   function hideAll() {
     elImg.style.display = 'none';
     elMj.style.display = 'none';
+    elImg.style.width = '';
+    elImg.style.height = '';
+    elMj.style.width = '';
+    elMj.style.height = '';
+    elImg.style.maxWidth = '';
+    elImg.style.maxHeight = '';
+    elMj.style.maxWidth = '';
+    elMj.style.maxHeight = '';
+    box.style.maxWidth = '';
+    box.style.maxHeight = '';
     elImg.removeAttribute('src');
     elMj.removeAttribute('src');
     elText.textContent = '';
     box.style.display = 'none';
+  }
+
+  // width/height: bare numbers are PIXELS; anything else is passed through as a CSS
+  // length ("800px", "60vw", "auto").
+  function cssSize(v, axis) {
+    if (v === undefined || v === null || v === '') return null;
+    var s = String(v).trim();
+    if (/^-?\d+(\.\d+)?$/.test(s)) return s + 'px';
+    return s;
+  }
+
+  function applySize(w, h) {
+    var cw = cssSize(w, 'w');
+    var ch = cssSize(h, 'h');
+    if (!cw && !ch) return;
+    [elImg, elMj].forEach(function (el) {
+      if (cw) { el.style.width = cw; el.style.maxWidth = 'none'; }
+      if (ch) { el.style.height = ch; el.style.maxHeight = 'none'; }
+    });
+    // let the card grow with the media instead of clipping it at the default caps
+    box.style.maxWidth = '96vw';
+    box.style.maxHeight = '96vh';
   }
 
   function closeApp() {
@@ -152,6 +184,8 @@
       elMj.src = mjpeg + (mjpeg.indexOf('?') === -1 ? '?' : '&') + 't=' + Date.now();
     }
 
+    applySize(p.width !== undefined ? p.width : p.w,
+              p.height !== undefined ? p.height : p.h);
     place(p.position, p.x, p.y);
     box.style.display = 'block';
 
