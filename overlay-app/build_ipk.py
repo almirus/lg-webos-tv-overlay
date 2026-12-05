@@ -26,7 +26,7 @@ VERSION = "1.0.0"
 
 SRC = os.path.join(HERE, APP)
 OUT_DIR = os.path.normpath(
-    os.path.join(HERE, os.pardir, "ha-tv-overlay", "custom_components", "ha_tv_overlay")
+    os.path.join(HERE, os.pardir, "custom_components", "ha_tv_overlay")
 )
 OUT = os.path.join(OUT_DIR, APP + ".ipk")
 
