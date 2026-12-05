@@ -1,11 +1,15 @@
 {
   "domain": "ha_tv_overlay",
   "name": "LG webOS TV Overlay Installer",
-  "codeowners": ["@local"],
+  "codeowners": [
+    "@almirus"
+  ],
   "config_flow": true,
-  "documentation": "https://github.com/local/ha-tv-overlay",
-  "issue_tracker": "https://github.com/local/ha-tv-overlay/issues",
+  "documentation": "https://github.com/almirus/lg-webos-tv-overlay",
+  "issue_tracker": "https://github.com/almirus/lg-webos-tv-overlay/issues",
   "iot_class": "local_polling",
-  "requirements": ["paramiko>=3.4.0"],
+  "requirements": [
+    "paramiko>=3.4.0"
+  ],
   "version": "1.0.0"
 }
