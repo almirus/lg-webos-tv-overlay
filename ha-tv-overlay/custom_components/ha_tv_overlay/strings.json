@@ -1,0 +1,44 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "LG webOS TV",
+        "description": "Enter the TV address and its SSH credentials. The overlay app will be uploaded and installed over SSH. The TV must be rooted.",
+        "data": {
+          "host": "IP address or hostname",
+          "port": "SSH port",
+          "username": "SSH user",
+          "password": "SSH password"
+        },
+        "data_description": {
+          "host": "For example 192.168.1.50 or my-tv.local",
+          "username": "Root is required — the installer writes to /media/developer",
+          "password": "The TV's root password, set when you rooted it"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot connect over SSH",
+      "invalid_auth": "Wrong username or password",
+      "not_root": "SSH works, but the session is not root",
+      "no_luna": "SSH works, but luna-send is missing — is this a webOS TV?",
+      "install_failed": "SSH works, but the overlay app failed to install",
+      "unknown": "Unexpected error, see the log"
+    },
+    "abort": {
+      "already_configured": "This TV is already configured"
+    }
+  },
+  "services": {
+    "reinstall": {
+      "name": "Reinstall overlay",
+      "description": "Re-upload and reinstall the overlay app on the configured TV.",
+      "fields": {
+        "entry_id": {
+          "name": "Config entry",
+          "description": "Reinstall only for this TV. Leave empty to reinstall on every configured TV."
+        }
+      }
+    }
+  }
+}

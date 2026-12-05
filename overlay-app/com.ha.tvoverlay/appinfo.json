@@ -1,0 +1,18 @@
+{
+  "id": "com.ha.tvoverlay",
+  "version": "1.0.0",
+  "vendor": "home",
+  "title": "HA Overlay",
+  "main": "index.html",
+  "icon": "icon.png",
+  "largeIcon": "icon.png",
+  "type": "web",
+  "defaultWindowType": "overlay",
+  "transparent": true,
+  "noSplashOnLaunch": true,
+  "handlesRelaunch": true,
+  "disableBackHistoryAPI": true,
+  "disableSceneManagement": true,
+  "inspectable": true,
+  "appDescription": "Transparent overlay for Home Assistant notifications"
+}

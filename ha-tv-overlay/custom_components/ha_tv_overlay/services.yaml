@@ -1,0 +1,11 @@
+reinstall:
+  name: Reinstall overlay
+  description: Re-upload and reinstall the overlay app on the configured TV.
+  fields:
+    entry_id:
+      name: Config entry
+      description: Reinstall only for this TV. Leave empty to reinstall on every configured TV.
+      required: false
+      example: 01J8Z6X9K3Q2W7V5
+      selector:
+        text:

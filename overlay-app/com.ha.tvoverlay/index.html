@@ -1,0 +1,169 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: transparent;
+    overflow: hidden;
+    font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: #fff;
+    -webkit-user-select: none;
+  }
+  #box {
+    position: fixed;
+    max-width: 74vw; max-height: 76vh;
+    padding: 20px 30px;
+    border-radius: 20px;
+    background: rgba(0, 0, 0, 0.74);
+    box-shadow: 0 12px 48px rgba(0, 0, 0, 0.55);
+    display: none;
+    text-align: center;
+    overflow: hidden;
+  }
+  #text {
+    font-size: 42px;
+    line-height: 1.25;
+    white-space: pre-wrap;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+  }
+  #img, #mjpeg {
+    display: none;
+    margin-top: 14px;
+    max-width: 68vw;
+    max-height: 58vh;
+    border-radius: 12px;
+    object-fit: contain;
+  }
+</style>
+</head>
+<body>
+  <div id="box">
+    <div id="text"></div>
+    <img id="img" alt="">
+    <img id="mjpeg" alt="">
+  </div>
+
+<script>
+(function () {
+  var EDGE = 40;          // px from screen edge
+  var BOTTOM = 90;        // px above bottom edge
+  var box    = document.getElementById('box');
+  var elText = document.getElementById('text');
+  var elImg  = document.getElementById('img');
+  var elMj   = document.getElementById('mjpeg');
+  var timer  = null;
+
+  var POS = {
+    'top-left':      {left: EDGE, top: EDGE},
+    'top-center':    {left: '50%', top: EDGE, tx: '-50%'},
+    'top-right':     {right: EDGE, top: EDGE},
+    'middle-left':   {left: EDGE, top: '50%', ty: '-50%'},
+    'center':        {left: '50%', top: '50%', tx: '-50%', ty: '-50%'},
+    'middle-center': {left: '50%', top: '50%', tx: '-50%', ty: '-50%'},
+    'middle-right':  {right: EDGE, top: '50%', ty: '-50%'},
+    'bottom-left':   {left: EDGE, bottom: BOTTOM},
+    'bottom-center': {left: '50%', bottom: BOTTOM, tx: '-50%'},
+    'bottom-right':  {right: EDGE, bottom: BOTTOM}
+  };
+
+  function readParams() {
+    var raw = null;
+    try { if (window.PalmSystem && window.PalmSystem.launchParams) raw = window.PalmSystem.launchParams; } catch (e) {}
+    try {
+      if (!raw && window.webOSSystem && window.webOSSystem.launchParams) raw = window.webOSSystem.launchParams;
+    } catch (e) {}
+    if (!raw) return {};
+    if (typeof raw === 'object') return raw;
+    try { return JSON.parse(raw); } catch (e) { return {}; }
+  }
+
+  function place(pos, x, y) {
+    box.style.left = ''; box.style.right = ''; box.style.top = ''; box.style.bottom = '';
+    box.style.transform = '';
+
+    // explicit coordinates win: x/y = percent of screen or CSS length, box is centered on them
+    if (x !== undefined && x !== null && x !== '' || y !== undefined && y !== null && y !== '') {
+      var cx = (typeof x === 'number' || /^[0-9.]+$/.test(x)) ? x + '%' : (x || '50%');
+      var cy = (typeof y === 'number' || /^[0-9.]+$/.test(y)) ? y + '%' : (y || '50%');
+      box.style.left = cx;
+      box.style.top  = cy;
+      box.style.transform = 'translate(-50%, -50%)';
+      return;
+    }
+
+    var key = String(pos || 'bottom-center').toLowerCase();
+    var cfg = POS[key] || POS['bottom-center'];
+    if (cfg.left   !== undefined) box.style.left   = px(cfg.left);
+    if (cfg.right  !== undefined) box.style.right  = px(cfg.right);
+    if (cfg.top    !== undefined) box.style.top    = px(cfg.top);
+    if (cfg.bottom !== undefined) box.style.bottom = px(cfg.bottom);
+    if (cfg.tx || cfg.ty) box.style.transform = 'translate(' + (cfg.tx || '0') + ',' + (cfg.ty || '0') + ')';
+  }
+
+  // CSSOM needs a unit: a bare number assigned to style.left is silently ignored
+  function px(v) { return (typeof v === 'number') ? v + 'px' : v; }
+
+  function hideAll() {
+    elImg.style.display = 'none';
+    elMj.style.display = 'none';
+    elImg.removeAttribute('src');
+    elMj.removeAttribute('src');
+    elText.textContent = '';
+    box.style.display = 'none';
+  }
+
+  function closeApp() {
+    hideAll();
+    try { window.close(); } catch (e) {}
+  }
+
+  function apply(p) {
+    p = p || {};
+    if (timer) { clearTimeout(timer); timer = null; }
+    hideAll();
+
+    var text = p.text || p.message || '';
+    var image = p.image || '';
+    var mjpeg = p.mjpeg || p.stream || '';
+    var page  = p.url || p.page || '';
+    var duration = parseInt(p.duration, 10);
+    if (!(duration > 0)) duration = 10000;
+
+    // Full page mode: navigate the overlay window to the page itself.
+    // (iframe is not possible - HA serves /local/ with X-Frame-Options: SAMEORIGIN)
+    if (page) { try { location.href = page; } catch (e) {} return; }
+
+    if (!text && !image && !mjpeg) { closeApp(); return; }
+
+    if (text) elText.textContent = String(text);
+
+    if (image && !mjpeg) {
+      elImg.onload  = function () { elImg.style.display = 'block'; };
+      elImg.onerror = function () { elImg.style.display = 'none'; };
+      elImg.src = image;
+    }
+
+    if (mjpeg) {
+      elMj.onload  = function () { elMj.style.display = 'block'; };
+      elMj.onerror = function () { /* stream drop: browser retries on next frame */ };
+      elMj.src = mjpeg + (mjpeg.indexOf('?') === -1 ? '?' : '&') + 't=' + Date.now();
+    }
+
+    place(p.position, p.x, p.y);
+    box.style.display = 'block';
+
+    if (duration > 0) timer = setTimeout(closeApp, duration);
+  }
+
+  apply(readParams());
+  document.addEventListener('webOSRelaunch', function (e) { apply(e.detail || readParams()); });
+  document.addEventListener('keydown', function (e) {
+    if (e.keyCode === 461 || e.keyCode === 27) closeApp();
+  });
+})();
+</script>
+</body>
+</html>
